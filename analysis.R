@@ -17,4 +17,5 @@ occ_count(
 
 
 usethis::use_git()
-
+usethis::use_git_ignore(c("data_raw/", "results/"))
+usethis::use_github()
