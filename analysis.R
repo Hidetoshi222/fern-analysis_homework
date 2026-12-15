@@ -64,3 +64,31 @@ ferns <- ferns_raw |>
   filter(coordinateUncertaintyInMeters <= 10000) |>           # 座標誤差10km以下
   select(species, lat = decimalLatitude, long = decimalLongitude) |>
   distinct()                                                  # 重複を除く
+
+# ① 行数と座標の最小・最大値（外れ値チェック）
+nrow(ferns_raw)
+nrow(ferns)
+summary(ferns)
+
+# ① 経度が102度未満（または110度超）の外れ値レコードを確認
+ferns |>
+  filter(long < 102 | long > 110)
+
+# ついでに全レコードの経度の小さい順・大きい順の上位5件を見る
+ferns |> arrange(long) |> head(5)
+ferns |> arrange(desc(long)) |> head(5)
+
+# ② 系統樹との種名照合（何種マッチして、何種漏れるか）
+library(ape)
+library(ftolr)
+fern_tree <- ft_tree(drop_og = TRUE)
+
+ferns |>
+  distinct(species) |>
+  mutate(
+    species_tree = str_replace(species, " ", "_"),
+    in_tree = species_tree %in% fern_tree$tip.label
+  ) |>
+  count(in_tree)
+
+
