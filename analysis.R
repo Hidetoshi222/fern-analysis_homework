@@ -146,3 +146,49 @@ richness_map <- ggplot() +
   theme_bw()
 
 ggsave("results/richness_map.png", richness_map, width = 5, height = 7)
+
+
+# Load fern phylogeny and match species names
+library(ape)
+library(ftolr)
+
+fern_tree <- ft_tree(drop_og = TRUE)
+
+ferns_grid <- ferns_grid |>
+  mutate(species_tree = str_replace(species, " ", "_"))
+
+species_list <- ferns_grid |>
+  distinct(species_tree) |>
+  mutate(in_tree = species_tree %in% fern_tree$tip.label)
+
+# Check how many species match the phylogeny
+species_list |>
+  count(in_tree)
+
+species_list |>
+  filter(!in_tree)
+
+# Prune the phylogeny to species present in the dataset
+dryop_tree <- keep.tip(
+  fern_tree,
+  species_list |>
+    filter(in_tree) |>
+    pull(species_tree)
+)
+
+# Function to calculate Faith's phylogenetic diversity (PD)
+calc_pd <- function(species, tree) {
+  sub_tree <- keep.tip(tree, species)   # 群集の種だけの系統樹
+  sum(sub_tree$edge.length)             # 枝の長さの合計
+}
+
+# Calculate richness and PD for each grid cell (>= 2 species)
+pd_by_cell <- ferns_grid |>
+  filter(species_tree %in% dryop_tree$tip.label) |>
+  group_by(lat_cell, long_cell) |>
+  filter(n() >= 2) |>                     # 2種以上の地点
+  summarize(
+    richness = n(),
+    pd       = calc_pd(species_tree, dryop_tree),
+    .groups  = "drop"
+  )
