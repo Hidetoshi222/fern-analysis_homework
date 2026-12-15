@@ -91,4 +91,16 @@ ferns |>
   ) |>
   count(in_tree)
 
+# Clean occurrence data
+ferns <- ferns_raw |>
+  filter(!is.na(species), species != "") |>                   # 種名がある記録のみ
+  mutate(
+    coordinateUncertaintyInMeters =
+      replace_na(coordinateUncertaintyInMeters, 0)            # 誤差NAは0として扱う
+  ) |>
+  filter(coordinateUncertaintyInMeters <= 10000) |>           # 座標誤差10km以下
+  select(species, lat = decimalLatitude, long = decimalLongitude) |>
+  filter(long >= 102, long <= 110) |>                         # ベトナム国外の外れ値を除外
+  distinct()                                                  # 重複を除く
+
 
