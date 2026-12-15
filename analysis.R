@@ -192,3 +192,31 @@ pd_by_cell <- ferns_grid |>
     pd       = calc_pd(species_tree, dryop_tree),
     .groups  = "drop"
   )
+
+
+# Plot relationship between species richness and PD
+richness_pd_scatter <- ggplot(pd_by_cell, aes(x = richness, y = pd)) +
+  geom_point() +
+  labs(
+    x = "Species richness",
+    y = "Phylogenetic diversity (PD)"
+  ) +
+  theme_bw()
+
+ggsave("results/richness_pd_scatter.png", richness_pd_scatter, width = 6, height = 6)
+
+# Plot phylogenetic diversity (PD) map
+pd_map <- ggplot() +
+  geom_sf(data = vietnam, fill = "grey90", color = "grey60") +
+  geom_tile(
+    data = pd_by_cell,
+    aes(x = long_cell, y = lat_cell, fill = pd),
+    width = grid_size,
+    height = grid_size
+  ) +
+  scale_fill_viridis_c() +
+  labs(x = NULL, y = NULL, fill = "PD") +
+  theme_bw()
+
+ggsave("results/pd_map.png", pd_map, width = 5, height = 7)
+
