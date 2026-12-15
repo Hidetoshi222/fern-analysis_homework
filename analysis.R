@@ -9,30 +9,32 @@ library(sf)
 library(ape)
 library(ftolr)
 
-# Download occurrence data of Dryopteridaceae in Vietnam from GBIF
-ferns_gbif <- occ_search(
-  scientificName = "Dryopteridaceae",     # fern family
-  country        = "VN",                  # Vietnam
-  hasCoordinate  = TRUE,                  # has coordinates
-  basisOfRecord  = "PRESERVED_SPECIMEN",  # preserved specimens
-  year           = "1980,2026",           # from 1980 onward
-  limit          = 10000
-)
+csv_path <- "data_raw/dryopteridaceae_vietnam_gbif.csv"
 
-ferns_raw <- ferns_gbif$data
-
-# Select only needed columns and save raw data
-ferns_raw <- ferns_raw |>
-  select(
-    key, species, scientificName, taxonRank,
-    decimalLatitude, decimalLongitude, coordinateUncertaintyInMeters,
-    year, institutionCode, catalogNumber
+# Download GBIF data only if the raw CSV does not exist yet
+if (!file.exists(csv_path)) {
+  # Download occurrence data of Dryopteridaceae in Vietnam from GBIF
+  ferns_gbif <- occ_search(
+    scientificName = "Dryopteridaceae",     # fern family
+    country        = "VN",                  # Vietnam
+    hasCoordinate  = TRUE,                  # has coordinates
+    basisOfRecord  = "PRESERVED_SPECIMEN",  # preserved specimens
+    year           = "1980,2026",           # from 1980 onward
+    limit          = 10000
   )
 
-write_csv(ferns_raw, "data_raw/dryopteridaceae_vietnam_gbif.csv")
+  # Select only needed columns and save raw data
+  ferns_gbif$data |>
+    select(
+      key, species, scientificName, taxonRank,
+      decimalLatitude, decimalLongitude, coordinateUncertaintyInMeters,
+      year, institutionCode, catalogNumber
+    ) |>
+    write_csv(csv_path)
+}
 
 # Read saved raw data
-ferns_raw <- read_csv("data_raw/dryopteridaceae_vietnam_gbif.csv")
+ferns_raw <- read_csv(csv_path)
 
 # Clean occurrence data
 ferns <- ferns_raw |>
@@ -45,18 +47,12 @@ ferns <- ferns_raw |>
   select(species, lat = decimalLatitude, long = decimalLongitude) |>
   distinct()                                                  # remove duplicates
 
-# (1) Row counts and coordinate ranges (outlier check)
+# Outlier check: row counts, coordinate ranges, and records with longitude below 102 or above 110
 nrow(ferns_raw)
 nrow(ferns)
 summary(ferns)
-
-# (1) Check records with longitude below 102 or above 110
 ferns |>
   filter(long < 102 | long > 110)
-
-# Also view the 5 smallest and 5 largest longitudes
-ferns |> arrange(long) |> head(5)
-ferns |> arrange(desc(long)) |> head(5)
 
 # Exclude outliers outside Vietnam's longitude range
 ferns <- ferns |>
@@ -70,16 +66,7 @@ ferns_grid <- ferns |>
     lat_cell  = floor(lat / grid_size) * grid_size + grid_size / 2,
     long_cell = floor(long / grid_size) * grid_size + grid_size / 2
   ) |>
-  distinct(species, lat_cell, long_cell) |>
-  mutate(present = 1)                      # species present in this cell = 1
-
-# Create community matrix (sites x species)
-comm_matrix <- ferns_grid |>
-  pivot_wider(
-    names_from  = species,
-    values_from = present,
-    values_fill = 0
-  )
+  distinct(species, lat_cell, long_cell)
 
 # Calculate species richness per grid cell
 richness <- ferns_grid |>
