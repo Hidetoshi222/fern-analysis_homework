@@ -32,3 +32,20 @@ fern-analysis_homework/
     ├── richness_pd_scatter.png        # 種数とPDの散布図
     └── pd_map.png                     # PDの空間分布図
 ```
+
+## 3. 再現手順
+
+### 必要なRパッケージ
+
+以下のパッケージがインストールされている環境で実行してください。
+
+- `tidyverse`
+- `rgbif`
+- `sf`
+- `ape`
+- `ftolr`
+- `rnaturalearth`
+
+### 実行方法
+
+本リポジトリをダウンロードし、`fern-analysis_homework.Rproj` を開いたあと、`analysis.R` を上から一括実行してください。`results/` フォルダ内に**3枚の図**が出力されます。
