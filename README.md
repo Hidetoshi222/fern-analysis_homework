@@ -49,3 +49,28 @@ fern-analysis_homework/
 ### 実行方法
 
 本リポジトリをダウンロードし、`fern-analysis_homework.Rproj` を開いたあと、`analysis.R` を上から一括実行してください。`results/` フォルダ内に**3枚の図**が出力されます。
+
+## 4. 解析の流れ
+
+1. **データ取得とキャッシュ保存**  
+   GBIFからベトナムのオシダ科標本データを取得し、解析に必要な列のみを抽出して `data_raw/` にCSV形式で保存します。
+2. **データクリーニングと座標外れ値の除外**  
+   種名が欠損している記録を除き、座標誤差が 10 km以下（欠損値は0扱い）のレコードに絞って重複を削除しました。ベトナムの経度範囲（約東経102°〜110°）から大きく外れる異常値（*Dryopteris labordei*、北緯21.5°・東経15.6°）が1件見つかったため、除外しました。
+3. **グリッド集計と種数マップの作成**  
+   クリーニング後の緯度経度を0.2度の格子に割り当ててセルごとのユニーク種数を算出し、Natural Earthのベトナム地図データに重ねて種数の空間分布図（`richness_map.png`）を作成しました。
+4. **系統樹との照合とPDの算出・作図**  
+   データ内の種名をFTOLの系統樹の枝先名と照合し、一致した種のみに系統樹を剪定しました。一致種が2種以上含まれるセルを対象にPDを計算し、種数とPDの散布図（`richness_pd_scatter.png`）およびPDの空間分布図（`pd_map.png`）を出力しました。
+
+### データ処理の数値サマリー
+
+| 処理段階 | レコード数 / セル数 | 種数・補足 |
+| :--- | :--- | :--- |
+| **GBIF生データ取得** | 1,351件 | — |
+| **クリーニング・重複除去後** | 608件 | 132種 |
+| **外れ値（経度15.6°の1件）除外後** | **607件** | **131種** |
+| **0.2度グリッド集計** | 全103セル | 最大33種（2種以上は79セル） |
+| **系統樹との照合** | — | **119種一致（90.8%）** / 12種不一致（※） |
+| **PD算出対象（一致種が2種以上）** | **78セル** | 種数 **2〜32種** / PD **3.65〜1066.17** |
+
+> **※系統樹と不一致だった12種**：*Polystichum pseudodangii*, *Cyrtomium calcis*, *Polystichum excellens*, *Polystichum articulatipilosum*, *Ctenitis dianguiensis*, *Polystichum chunii*, *Cyrtomium elongatum*, *Dryopteris liangkwangensis*, *Polystichum quangbinhense*, *Polystichum wattii*, *Polystichum meeboldii*, *Pleocnemia macrodonta*
+
