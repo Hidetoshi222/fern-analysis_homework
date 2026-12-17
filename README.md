@@ -15,3 +15,20 @@
 | **地図データ** | Natural Earth（`rnaturalearth::ne_countries(country = "Vietnam", scale = "medium")`） |
 | **空間解像度** | **0.2度グリッド**（`grid_size = 0.2`） |
 
+## 2. ファイル構成
+
+生データ（`data_raw/`）および出力画像（`results/`）は除外しており、`analysis.R` の実行時に自動生成されます。
+
+```text
+fern-analysis_homework/
+├── analysis.R                         # データ取得・PD計算・作図を一括実行するスクリプト
+├── README.md                          # 本プロジェクトの概要・手順・結果など
+├── .gitignore                         # data_raw/ と results/ をGit管理から除外する
+├── fern-analysis_homework.Rproj       # RStudio プロジェクトファイル
+├── data_raw/                          # 【自動生成・Git管理外】GBIFから取得した生データ（CSV）
+│   └── dryopteridaceae_vietnam_gbif.csv
+└── results/                           # 【自動生成・Git管理外】解析で出力される図（PNG）
+    ├── richness_map.png               # 種数の空間分布図
+    ├── richness_pd_scatter.png        # 種数とPDの散布図
+    └── pd_map.png                     # PDの空間分布図
+```
